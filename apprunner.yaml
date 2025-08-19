@@ -1,0 +1,22 @@
+# apprunner.yaml — deploy this repo to AWS App Runner (always-on).
+# IMPORTANT: App Runner filesystem is ephemeral. For persistence, use an external DB (RDS/Neon/Supabase)
+# or use ECS + EFS (see README).
+
+version: 1.0
+runtime: python311
+build:
+  commands:
+    build:
+      - pip3 install -r requirements.txt
+run:
+  runtime-version: 3.11
+  command: uvicorn app:app --host 0.0.0.0 --port 8080
+  network:
+    port: 8080
+  env:
+    - name: ENV
+      value: prod
+    # If you keep SQLite for local/dev, you can still define a path variable here.
+    # In App Runner it won't persist across deploys/restarts.
+    - name: CLIENTS_DB_PATH
+      value: /var/data/clients.db
